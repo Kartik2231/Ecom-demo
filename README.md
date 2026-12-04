@@ -1,29 +1,43 @@
-# Ecom Demo — Laravel 12
+# Ecom Demo
+
+React storefront with an Express API and MongoDB storage. Existing storefront pages, styles, and images are retained.
 
 ## Requirements
-- PHP 8.2 or newer
-- Composer 2
-- PHP extensions required by Laravel (including PDO, Mbstring, OpenSSL, Tokenizer, XML, Ctype, JSON, Fileinfo)
 
-## Install and run
-From this directory, run:
+- Node.js 20 or newer
+- A MongoDB Atlas cluster and database user
 
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan serve
+## Run locally (Windows PowerShell)
+
+From this directory:
+
+```powershell
+npm install
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm run dev
 ```
 
-Open http://127.0.0.1:8000.
+Before starting the app, replace the placeholders in `MONGODB_URI` in `.env` with the connection string from Atlas. Use `ecom-demo` as the database name. In Atlas, create a database user and allow your current IP address under Network Access. URL-encode special characters in the database user's password.
 
-The starter uses SQLite for a simple local setup. If SQLite is not enabled in PHP, enable `pdo_sqlite` and `sqlite3` or configure another database in `.env`.
+Open http://127.0.0.1:5173. The `dev` script starts both Vite and the Express API and connects to Atlas. The first successful connection seeds the product catalog, which creates the database if it does not exist.
+
+To use MongoDB Atlas or another MongoDB server, set `MONGODB_URI` in `.env`.
+
+The API seeds the existing five storefront products and their price offers in MongoDB. Cart contents are saved per browser session, and checkout creates an order using server-side product prices before clearing the cart. The `SAVE10` demo coupon applies a 10% discount.
+
+## Production
+
+```powershell
+npm run build
+$env:NODE_ENV = "production"
+npm start
+```
+
+The Express server serves the built React app and API on port 3001.
 
 ## Verify
-```bash
-php artisan about
-php artisan route:list
-php artisan test
-```
 
-`vendor/` is not included in this ZIP; Composer must download Laravel dependencies on a machine with internet access before Artisan commands can run.
+```powershell
+npm test
+npm run build
+```
