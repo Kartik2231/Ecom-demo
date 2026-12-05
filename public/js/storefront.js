@@ -295,12 +295,13 @@
    link.title='Log in or create an account';
    const dropdown=document.createElement('div');
    dropdown.className='ecom-account-dropdown';
+   dropdown.hidden=true;
    dropdown.setAttribute('role','menu');
    dropdown.setAttribute('aria-label','Account menu');
    icon.parentNode.insertBefore(wrapper,icon);
    wrapper.append(link,dropdown);
    link.appendChild(icon);
-   function setExpanded(expanded){link.setAttribute('aria-expanded',String(expanded))}
+   function setExpanded(expanded){link.setAttribute('aria-expanded',String(expanded&&!dropdown.hidden))}
    wrapper.addEventListener('mouseenter',()=>setExpanded(true));
    wrapper.addEventListener('mouseleave',()=>setExpanded(false));
    wrapper.addEventListener('focusin',()=>setExpanded(true));
@@ -321,20 +322,21 @@
      .then(result=>{
        const name=result?.user?.name?.trim();
        if(!name){
+         dropdown.hidden=false;
          addMenuItem('Log in','/login');
          addMenuItem('Create account','/register');
-         addMenuItem('Admin dashboard','/admin');
          return;
        }
        const label=document.createElement('span');
        label.className='ecom-account-name';
        label.textContent=name;
        link.appendChild(label);
-       link.href='/admin';
+       link.href='/';
        link.removeAttribute('aria-label');
-       link.setAttribute('aria-label',`Admin dashboard, signed in as ${name}`);
-       link.title=`Admin dashboard, signed in as ${name}`;
-       addMenuItem('Admin dashboard','/admin');
+       link.removeAttribute('aria-haspopup');
+       link.removeAttribute('aria-expanded');
+       link.setAttribute('aria-label',`Home, signed in as ${name}`);
+       link.title=`Signed in as ${name}`;
      })
      .catch(error=>console.error('Could not load the signed-in account for the header.',error));
  }
