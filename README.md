@@ -45,7 +45,7 @@ The Express server serves the built React app and API on port 3001.
 
 ## Deploy to Vercel
 
-The root `api/index.js` function routes Vercel `/api/*` requests into the existing Express API. Add `MONGODB_URI` in Vercel **Project Settings → Environment Variables** for Production (and Preview if used), using your Atlas URI with the `ecom-demo` database name. Do not rely on the local `.env` file in a Vercel deployment. Redeploy after setting the variable and pushing the Vercel config/API changes.
+The root `api/index.js` function routes Vercel `/api/*` requests into the existing Express API. `vercel.json` sends app routes to `index.html` so direct visits and refreshes on nested React routes work. Add `MONGODB_URI` in Vercel **Project Settings → Environment Variables** for Production (and Preview if used), using your Atlas URI with the `ecom-demo` database name. Configure `ADMIN_EMAIL` and `SMTP_*` there if admin invitation email is needed. Do not rely on the local `.env` file in a Vercel deployment. Redeploy after setting the variable and pushing the Vercel config/API changes.
 
 ## Verify
 

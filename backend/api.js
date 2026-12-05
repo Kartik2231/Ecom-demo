@@ -265,6 +265,7 @@ router.post(
 
     adminInviteEmailInProgress = true;
     let invitation;
+    let transport;
     try {
       const code = createSessionToken();
       invitation = await AdminInvitation.create({
@@ -272,7 +273,7 @@ router.post(
         codeHash: hashSessionToken(code),
         expiresAt: new Date(Date.now() + 15 * 60 * 1000),
       });
-      const transport = nodemailer.createTransport({
+      transport = nodemailer.createTransport({
         host: smtpHost,
         port: smtpPort,
         secure: process.env.SMTP_SECURE === 'true' || smtpPort === 465,
@@ -292,6 +293,7 @@ router.post(
       console.error('Admin invitation could not be prepared or sent.', error.code || error.name || 'Email error');
       throw new HttpError(503, 'The invitation email could not be sent. Check MongoDB and SMTP settings in .env.');
     } finally {
+      transport?.close();
       adminInviteEmailInProgress = false;
     }
 
