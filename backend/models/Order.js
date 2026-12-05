@@ -4,6 +4,7 @@ const orderSchema = new mongoose.Schema(
   {
     orderNumber: { type: String, required: true, unique: true, index: true },
     sessionId: { type: String, required: true, index: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
     customer: {
       email: { type: String, required: true },
       firstName: { type: String, required: true },
@@ -31,7 +32,14 @@ const orderSchema = new mongoose.Schema(
     discount: { type: Number, required: true, min: 0 },
     shipping: { type: Number, required: true, min: 0 },
     total: { type: Number, required: true, min: 0 },
-    status: { type: String, enum: ['placed'], default: 'placed' },
+    status: { type: String, enum: ['placed', 'cancelled'], default: 'placed' },
+    paymentStatus: { type: String, enum: ['pending', 'paid'], default: 'pending' },
+    cancellationReason: {
+      type: String,
+      enum: ['defective', 'missing_item', 'not_as_described', 'wrong_item'],
+    },
+    resolution: { type: String, enum: ['replacement', 'refund', 'exchange'] },
+    cancelledAt: { type: Date },
   },
   { timestamps: true },
 );

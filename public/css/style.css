@@ -431,13 +431,18 @@ a {
 }
 
 /* Screenshot-matched category icon rail and responsive mega menu */
-.category-sidebar {
-    position: absolute;
-    z-index: 30;
+#category-sidebar {
+    position: fixed;
+    z-index: 1100;
     top: 0;
+    bottom: 0;
     left: 0;
     width: 50px;
-    min-height: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
     background: #fff;
     border-right: 1px solid #d5dfe4;
 }
@@ -1926,7 +1931,8 @@ textarea {
     }
 }
 
-/* Sticky header interaction used on product and shop pages */
+/* Keep the main navigation visible while scrolling. */
+#root header,
 .site-sticky-header {
     position: sticky;
     top: 0;
@@ -1936,12 +1942,14 @@ textarea {
     transition: background-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
 }
 
+#root header.is-scrolled,
 .site-sticky-header.is-scrolled {
     background-color: #fff;
     box-shadow: 0 8px 24px rgba(14, 34, 77, 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {
+#root header,
     .site-sticky-header {
         transition: none;
     }

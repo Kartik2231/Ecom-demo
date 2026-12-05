@@ -80,6 +80,11 @@
     }
   })();
 
+  window.ecomMongoCartSyncNow = async () => {
+    await window.ecomMongoCartReady;
+    await sync(readLocalCart(), true);
+  };
+
   const checkoutForm = document.getElementById('checkout-form');
   if (checkoutForm) {
     let orderInProgress = false;

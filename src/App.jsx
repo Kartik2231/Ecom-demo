@@ -1,5 +1,7 @@
 import { createElement, useEffect, useState } from 'react';
 import parse, { attributesToProps, domToReact } from 'html-react-parser';
+import AdminPortal from './AdminPortal.jsx';
+import AuthPage from './AuthPage.jsx';
 
 const pages = {
   '/': 'welcome',
@@ -21,6 +23,29 @@ const pages = {
 
 function showBackendError(message) {
   window.dispatchEvent(new CustomEvent('ecom-backend-error', { detail: message }));
+}
+
+function AdminRedirect() {
+  useEffect(() => {
+    const destination = window.location.pathname === '/order-resolution'
+      ? `/admin/cancel${window.location.search}`
+      : '/admin';
+    window.location.replace(destination);
+  }, []);
+  return <main aria-live="polite" style={{ padding: 32 }}>Opening admin dashboard…</main>;
+}
+
+function normalizeLegacyLocalUrls(value) {
+  if (typeof value === 'string') {
+    return value.replace(/https?:\/\/(?:127\.0\.0\.1|localhost):8000/g, '');
+  }
+  if (Array.isArray(value)) return value.map(normalizeLegacyLocalUrls);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, child]) => [key, normalizeLegacyLocalUrls(child)]),
+    );
+  }
+  return value;
 }
 
 const parseOptions = {
@@ -78,7 +103,7 @@ function appendScript(scriptData) {
   });
 }
 
-export default function App() {
+function StorefrontApp() {
   const [page, setPage] = useState(null);
   const [error, setError] = useState('');
   const route = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -102,9 +127,11 @@ export default function App() {
       try {
         const response = await fetch(`/pages/${pageName}.json`);
         if (!response.ok) throw new Error(`Page request failed (${response.status})`);
-        const content = await response.json();
+        const content = normalizeLegacyLocalUrls(await response.json());
         if (!active) return;
-        document.title = content.title || 'Ecom Demo';
+        document.title = content.title && content.title !== 'Document'
+          ? content.title
+          : pageName === 'blogs' ? 'Blogs | Ecom Demo' : 'Ecom Demo';
         document.body.className = content.bodyClass || '';
         setPage(content);
       } catch (loadError) {
@@ -181,4 +208,16 @@ export default function App() {
       )}
     </>
   );
+}
+
+export default function App() {
+  const route = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (route === '/admin' || route === '/admin/register' || route === '/admin/cancel') {
+    return <AdminPortal />;
+  }
+  if (route === '/account' || route === '/order-resolution') return <AdminRedirect />;
+  if (route === '/login' || route === '/register') {
+    return <AuthPage route={route} />;
+  }
+  return <StorefrontApp />;
 }
